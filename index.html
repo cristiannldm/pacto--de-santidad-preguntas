@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171322">
+<title>Preguntas anónimas | Pacto de Santidad</title>
+<style>
+:root{--bg:#11101a;--panel:#1d1a29;--gold:#e9bd72;--cream:#f7f0e5;--muted:#c7bdca;--line:#3a3447}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#30243a 0,#171421 48%,#100f17 100%);color:var(--cream);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+main{width:min(900px,92%);margin:0 auto;padding:42px 0 60px}.eyebrow{text-transform:uppercase;letter-spacing:.22em;color:var(--gold);font-size:.75rem;font-weight:700;text-align:center}
+header{text-align:center;padding:20px 10px 30px}h1{font-family:Georgia,serif;font-size:clamp(2.2rem,6vw,4.3rem);line-height:1.02;margin:18px 0 14px;font-weight:500}h1 span{color:var(--gold);display:block}.subtitle{max-width:650px;margin:0 auto;color:var(--muted);font-size:1.06rem;line-height:1.7}
+.rule{height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);width:150px;margin:28px auto}
+.card{background:linear-gradient(145deg,rgba(40,34,53,.97),rgba(27,24,37,.98));border:1px solid var(--line);border-radius:22px;padding:clamp(22px,5vw,42px);box-shadow:0 24px 70px #0005}
+.card h2{font-family:Georgia,serif;font-size:1.8rem;font-weight:500;margin:0 0 8px}.hint{color:var(--muted);line-height:1.6;margin:0 0 24px}
+label{display:block;font-weight:650;margin-bottom:10px}textarea{width:100%;min-height:165px;resize:vertical;border-radius:13px;border:1px solid #5a5064;background:#13111b;color:white;padding:16px;font:inherit;line-height:1.55;outline:none}textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px #e9bd7220}.count{text-align:right;color:var(--muted);font-size:.8rem;margin-top:7px}
+button{display:block;width:100%;border:0;border-radius:999px;padding:15px 22px;margin-top:22px;background:var(--gold);color:#211827;font-size:1rem;font-weight:800;cursor:pointer;transition:.2s}button:hover{filter:brightness(1.08);transform:translateY(-1px)}button:disabled{opacity:.55;cursor:wait;transform:none}
+.note{display:flex;gap:12px;align-items:flex-start;color:var(--muted);font-size:.88rem;line-height:1.55;margin-top:22px}.lock{color:var(--gold);font-size:1.2rem}
+#status{display:none;margin-top:18px;padding:14px;border-radius:12px;line-height:1.5}#status.ok{display:block;background:#18392c;color:#d9f7e6}#status.err{display:block;background:#48252b;color:#ffe3e3}
+footer{text-align:center;color:#a99eae;font-size:.8rem;margin-top:28px;line-height:1.7}
+@media(max-width:540px){main{padding-top:24px}.card{border-radius:17px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="eyebrow">Seminario · Pacto de Santidad</div>
+<h1>Una epidemia mortal:<span>la pornografía</span></h1>
+<p class="subtitle">Este espacio es para que puedas enviar tus preguntas sobre el tema de manera anónima. Queremos escuchar tus inquietudes y abordarlas con respeto y fundamento bíblico.</p>
+<div class="rule"></div>
+</header>
+<section class="card" aria-labelledby="form-title">
+<h2 id="form-title">Envía tu pregunta</h2>
+<p class="hint">Escribe con libertad aquello que quisieras comprender mejor. No necesitas colocar tu nombre ni ningún dato personal.</p>
+<form id="questionForm">
+<label for="question">¿Qué pregunta te gustaría compartir?</label>
+<textarea id="question" name="pregunta" maxlength="1000" required placeholder="Escribe aquí tu pregunta..."></textarea>
+<div class="count"><span id="count">0</span>/1000 caracteres</div>
+<button id="send" type="submit">Enviar pregunta anónima</button>
+<div id="status" role="status" aria-live="polite"></div>
+</form>
+<div class="note"><span class="lock">✦</span><span>Tu pregunta se enviará de forma anónima y se almacenará en un repositorio privado. No se mostrará públicamente en esta página.</span></div>
+</section>
+<footer>«Huye también de las pasiones juveniles...» · 2 Timoteo 2:22<br>Un espacio de confianza para aprender y crecer.</footer>
+</main>
+<script>
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbwsWEHWl_OTXnYUKROrT0I43-vMLzKIzTnfAMXxzzFG0fLcTlbhny2IL5e6PkeveVk5/exec";
+const form=document.getElementById("questionForm"), field=document.getElementById("question"), count=document.getElementById("count"), send=document.getElementById("send"), statusBox=document.getElementById("status");
+field.addEventListener("input",()=>count.textContent=field.value.length);
+form.addEventListener("submit",async e=>{
+ e.preventDefault();
+ const pregunta=field.value.trim();
+ if(!pregunta){field.focus();return}
+ if(pregunta.length>1000){show("La pregunta supera el máximo de 1000 caracteres.","err");return}
+ send.disabled=true;send.textContent="Enviando...";
+ statusBox.className="";statusBox.style.display="none";
+ try{
+   await fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({pregunta})});
+   show("¡Gracias! Tu pregunta fue enviada. Puedes cerrar esta página.","ok");
+   form.reset();count.textContent="0";
+ }catch(err){
+   show("No se pudo enviar la pregunta. Verifica tu conexión e inténtalo nuevamente.","err");
+ }finally{send.disabled=false;send.textContent="Enviar pregunta anónima"}
+});
+function show(message,type){statusBox.textContent=message;statusBox.className=type;statusBox.style.display="block"}
+</script>
+</body>
+</html>
